@@ -129,9 +129,13 @@
                     <option :value="r" x-text="r"></option>
                   </template>
                 </select>
+                <div class="mt-2" x-show="form.rights === 'อื่นๆ'" x-transition x-cloak>
+                  <label class="form-label">โปรดระบุสิทธิ์การรักษาอื่นๆ <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" x-model.trim="form.rightsOther" placeholder="ระบุชื่อสิทธิ์การรักษา" maxlength="200" :required="form.rights === 'อื่นๆ'">
+                </div>
 
                 <!-- Benefit Breakdown Card -->
-                <template x-if="form.rights && form.roomBooked.length > 0">
+                <template x-if="selectedRightBenefit && form.roomBooked.length > 0">
                   <div class="benefit-card">
                     <div class="benefit-title">
                       <i class="fa-solid fa-tags"></i> ข้อมูลสิทธิ์ค่าห้อง
