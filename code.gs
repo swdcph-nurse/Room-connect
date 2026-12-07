@@ -14,9 +14,10 @@ const DEFAULT_OPTIONS = {
     'บัตรทอง',
     'ประกันสังคม',
     'ประกันสังคมคลอดบุตร',
-    'สิทธิ์สวัสดิการข้าราชการ (เบิกได้-จ่ายตรง)',
+    'สิทธิ์สวัสดิการข้าราชการ และรัฐวิสาหกิจ/อปท. (เบิกได้-จ่ายตรง)',
     'อสม.',
-    'บุคคลในครอบครัวอสม.'
+    'บุคคลในครอบครัวอสม.',
+    'อื่นๆ'
   ],
   departments: [
     'กุมารเวชกรรม',
@@ -588,7 +589,9 @@ function normalizeBookingPayload_(formData) {
     phone: sanitizePhone_(data.phone),
     bookingDate: bookingDate,
     checkinDate: checkinDate,
-    rights: sanitizeText_(data.rights),
+    rights: sanitizeText_(data.rights) === 'อื่นๆ'
+      ? 'อื่นๆ (' + sanitizeText_(data.rightsOther).slice(0, 200) + ')'
+      : sanitizeText_(data.rights),
     department: sanitizeText_(data.department),
     appointmentDetails: sanitizeMultilineText_(data.appointmentDetails),
     doctorName: sanitizeText_(data.doctorName),
@@ -616,6 +619,9 @@ function validateBookingPayload_(booking) {
   }
   if (!booking.rights) {
     throw new Error('กรุณาเลือกสิทธิ์การรักษา');
+  }
+  if (booking.rights === 'อื่นๆ ()') {
+    throw new Error('กรุณาระบุสิทธิ์การรักษาอื่นๆ');
   }
   if (!booking.department) {
     throw new Error('กรุณาเลือกหอผู้ป่วยหรือแผนก');
@@ -992,7 +998,7 @@ function testSubmitBooking() {
     phone: '0891234567',
     bookingDate: Utilities.formatDate(new Date(), getAppTimeZone_(), 'yyyy-MM-dd'),
     checkinDate: Utilities.formatDate(new Date(), getAppTimeZone_(), 'yyyy-MM-dd'),
-    rights: 'สิทธิ์สวัสดิการข้าราชการ (เบิกได้-จ่ายตรง)',
+    rights: 'สิทธิ์สวัสดิการข้าราชการ และรัฐวิสาหกิจ/อปท. (เบิกได้-จ่ายตรง)',
     department: 'สูติ-นรีเวช',
     appointmentDetails: 'นัดตรวจครรภ์และจองห้องพิเศษ VVIP',
     doctorName: 'พญ.ทดสอบ ยินดี',
